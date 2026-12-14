@@ -136,6 +136,12 @@ gradlew.bat run "-Dcookingsim.shots=C:\temp\shots" -Dcookingsim.exitAfterMs=1000
 Possible scenes: `hay`, `galaxy`, `portal`, `kitchen`, `carry`, `toasts`,
 `celebrate`, `money`, `boardwalk`.
 
+## Credits
+
+- Original game and artwork: **Ziggy**
+- Scratch-to-Java/libGDX port built with **DeepSeek** (AI coding assistant in
+  OpenCode)
+
 ## License
 
 Released under the [MIT License](LICENSE).
