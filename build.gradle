@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.cookingsim'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    gdxVersion = '1.14.2'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+application {
+    mainClass = 'com.cookingsim.Lwjgl3Launcher'
+}
+
+sourceSets {
+    main {
+        resources {
+            srcDirs = ['src/main/resources']
+        }
+    }
+}
+
+dependencies {
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    runtimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+}
+
+// Make "gradlew run" work from the project root while still allowing the game
+// to be launched directly from IntelliJ (assets are also on the classpath).
+tasks.named('run') {
+    workingDir = projectDir
+    // Forward -Dcookingsim.* switches used for automated screenshots.
+    systemProperties System.getProperties().findAll { key, value ->
+        key.toString().startsWith('cookingsim.')
+    }
+}
