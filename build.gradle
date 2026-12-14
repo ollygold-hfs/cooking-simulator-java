@@ -46,3 +46,22 @@ tasks.named('run') {
         key.toString().startsWith('cookingsim.')
     }
 }
+
+// Standalone, double-clickable / shareable jar containing the game, its assets
+// and every dependency (including LWJGL natives).
+tasks.register('fatJar', Jar) {
+    group = 'build'
+    description = 'Builds a standalone runnable jar.'
+    archiveFileName = "cooking-simulator-${project.version}.jar"
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': 'com.cookingsim.Lwjgl3Launcher'
+    }
+    from sourceSets.main.output
+    from {
+        configurations.runtimeClasspath.collect { dependency ->
+            dependency.isDirectory() ? dependency : zipTree(dependency)
+        }
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/INDEX.LIST'
+}

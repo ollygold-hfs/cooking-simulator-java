@@ -9,6 +9,23 @@ sound, variable, broadcast, clone and timer is reproduced here. Scratch clones
 and broadcasts are modelled with Java objects and a fixed 30 Hz state machine, so
 movement, baking times and the ending speech match the original.
 
+## Download
+
+A ready-to-run jar is attached to the
+[latest release](https://github.com/ollygold-hfs/cooking-simulator-java/releases/latest).
+It bundles the game, all artwork/music and the LWJGL natives, so no Gradle or
+library downloads are needed — only Java 17 or newer:
+
+```bat
+java -jar cooking-simulator-1.0.0.jar
+```
+
+To build it yourself:
+
+```bat
+gradlew.bat fatJar
+```
+
 ## Requirements
 
 - **JDK 17 or newer** (JDK 21 tested)
