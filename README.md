@@ -118,3 +118,7 @@ gradlew.bat run "-Dcookingsim.shots=C:\temp\shots" -Dcookingsim.exitAfterMs=1000
 
 Possible scenes: `hay`, `galaxy`, `portal`, `kitchen`, `carry`, `toasts`,
 `celebrate`, `money`, `boardwalk`.
+
+## License
+
+Released under the [MIT License](LICENSE).
