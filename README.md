@@ -17,7 +17,7 @@ It bundles the game, all artwork/music and the LWJGL natives, so no Gradle or
 library downloads are needed — only Java 17 or newer:
 
 ```bat
-java -jar cooking-simulator-1.0.0.jar
+java -jar cooking-simulator-1.1.0.jar
 ```
 
 To build it yourself:
@@ -53,7 +53,12 @@ gradlew.bat run
 | Key | Action |
 | --- | --- |
 | `W` `A` `S` `D` (or arrows) | Move Ben |
-| Mouse click | Press “Enter The Simulation” on the title screen |
+| Mouse click | Press “Enter The Simulation”, squash an ant |
+| `E` | Drop a breadcrumb decoy (5 s cooldown) |
+| `Space` / `Enter` (on the Boardwalk) | Continue into endless mode |
+| `P` | Pause / unpause |
+| `M` | Mute / unmute |
+| `F11` | Fullscreen / windowed |
 | `R` | Restart from the title screen |
 | `Esc` | Quit |
 
@@ -63,13 +68,20 @@ gradlew.bat run
 2. Walk into the green **Continue →** box.
 3. Walk over the bread loaf to pick it up.
 4. Carry it into the oven (the bread follows you).
-5. When it is baked, **one** piece of toast appears near the oven — grab it
-   before the ants reach it. If they get there first, they eat it and you have
-   to bake another.
-6. Walk to **D-Money Dance** and deliver it. Repeat the bake until you have
-   delivered exactly **5** toasted breads.
-7. Enjoy the ending: once the fifth bread is handed over, the music slows and
-   drops in pitch while D-Money gives his speech.
+5. When it is baked, **one** piece of toast pops out of the oven — grab it
+   before the ants reach it. If they get there first they eat it, and if it sits
+   too long it burns and has to be binned by walking over it.
+6. Both customers order at the same time: **D-Money Dance** shows his order in a
+   speech bubble, and the second customer shows his with toast icons above his
+   head. Deliver to either one — each toast only counts for the customer you
+   hand it to.
+7. Ants get faster and more numerous with every delivery. Click an ant to squash
+   it, or press `E` to drop a breadcrumb decoy that lures nearby ants away.
+8. When both orders are filled, D-Money plays his ending speech, the music slows
+   and drops in pitch, and the game moves to the Boardwalk.
+9. Press `Space` or `Enter` on the Boardwalk to keep the kitchen running in
+   **endless mode**: orders grow every round and your best delivery streak is
+   saved to `~/.cookingsim/best.txt`.
 
 ## Project layout
 
@@ -87,8 +99,11 @@ CookingSimulatorJava/
 │   ├── Player.java                  Ben (WASD physics, 0.8 damping)
 │   ├── Oven.java                    5.0 bake timer
 │   ├── CarriedBread.java            loaf that follows Ben into the oven
-│   ├── Toast.java                   toast pickup and delivery
-│   ├── Ant.java                     ants that eat unattended toast
+│   ├── Toast.java                   toast launch, pickup, burning and delivery
+│   ├── Ant.java                     ants that eat unattended toast (click to squash)
+│   ├── Decoy.java                   breadcrumb lures dropped with E
+│   ├── SideCustomer.java            second customer with toast-icon orders
+│   ├── Particle.java                crumbs, dust, smoke and squash splats
 │   ├── DMoney.java                  customer speech / ending sequence
 │   ├── Entity.java, SpriteEntity.java
 │   ├── SpeechBubble.java            Scratch-style say bubbles
@@ -103,15 +118,41 @@ Scratch SVG costumes were pre-rendered at 3× with jsvg so the game only loads
 PNGs at runtime. All sprite positions, sizes and rotation centres are taken from
 the original `project.json`.
 
+## Expanded gameplay
+
+The base port above reproduces the Scratch game exactly. On top of it, the
+current build adds a deeper layer of the same mechanics, using only the
+original artwork and speech-bubble text:
+
+- **Randomised orders** — D-Money asks for 3–5 toasts instead of always 5, and
+  a **second customer** orders 2–3 more at the same time. His order is shown
+  with toast icons above his head so the screen stays readable.
+- **Deliveries are a routing choice** — each toast counts only for the customer
+  you hand it to, and both orders must be filled before the story finale.
+- **Escalating ants** — every delivery adds ants and raises their speed. Click
+  an ant to squash it.
+- **Breadcrumb decoys** — press `E` to drop a lure. Ants within range abandon
+  the toast and swarm the decoy instead (5 s cooldown, 7 s lifetime).
+- **Burnt toast** — an unattended toast darkens, steams, then burns. Burnt toast
+  cannot be delivered; walk over it to bin it. Both theft and burning reset your
+  delivery streak.
+- **Toast launch** — toast pops out of the oven in an arc and scatters crumbs.
+- **Feel** — Ben has a walk squash-and-stretch and dust puffs, the oven glows and
+  shimmers while baking, and stolen toast shakes the screen.
+- **Endless mode** — press `Space`/`Enter` on the Boardwalk to keep the kitchen
+  running. Orders grow each round; the longest delivery streak is saved to
+  `~/.cookingsim/best.txt`.
+- **Quality of life** — `P` pause, `M` mute, `F11` fullscreen.
+
 ## Adjustments requested for this port
 
-- The oven drops **one** toast per bake instead of a burst, so D-Money's order
-  of **exactly 5** requires five separate bakes.
+- The oven drops **one** toast per bake instead of a burst, so every order
+  requires separate bakes.
 - **Ants** swarm every fresh toast. If Ben does not touch the toast in time,
   they eat it and another bake is required. Ants give up as soon as the toast
   is picked up.
-- The original **ending pitch effect** is reproduced: when the fifth bread is
-  delivered, the still-playing music lowers by 2 pitch units every 1/30 s
+- The original **ending pitch effect** is reproduced: when the last order is
+  filled, the still-playing music lowers by 2 pitch units every 1/30 s
   (Scratch's `2^(pitch/120)` playback rate), bottoming out three octaves down
   during D-Money's speech, then resetting on the Boardwalk screen.
 - The galaxy music keeps playing through the kitchen and only stops on the
@@ -134,7 +175,7 @@ gradlew.bat run "-Dcookingsim.shots=C:\temp\shots" -Dcookingsim.exitAfterMs=1000
 ```
 
 Possible scenes: `hay`, `galaxy`, `portal`, `kitchen`, `carry`, `toasts`,
-`celebrate`, `money`, `boardwalk`.
+`burnt`, `endless`, `celebrate`, `money`, `boardwalk`.
 
 ## Credits
 

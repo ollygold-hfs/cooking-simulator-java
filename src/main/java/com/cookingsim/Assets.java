@@ -83,6 +83,7 @@ public class Assets implements Disposable {
     public Music beachWalk;
 
     private final List<Texture> textures = new ArrayList<>();
+    private boolean muted;
 
     public Assets() {
         hayField = texture("images/backdrops/hay_field.png");
@@ -165,6 +166,27 @@ public class Assets implements Disposable {
         beachWalk.stop();
         ovenDing.stop();
         pop.stop();
+    }
+
+    /** Plays a sound at the given volume unless the game is muted. */
+    public void play(Sound sound, float volume) {
+        play(sound, volume, 1f, 0f);
+    }
+
+    /** Plays a sound with libGDX's volume / pitch / pan controls. */
+    public void play(Sound sound, float volume, float pitch, float pan) {
+        if (muted || sound == null) {
+            return;
+        }
+        sound.play(volume, pitch, pan);
+    }
+
+    public boolean isMuted() {
+        return muted;
+    }
+
+    public void toggleMute() {
+        muted = !muted;
     }
 
     @Override

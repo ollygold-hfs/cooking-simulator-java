@@ -1,5 +1,6 @@
 package com.cookingsim.gfx;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
@@ -57,5 +58,25 @@ public final class Costume {
                 x - originX(),
                 y - (height() - originY()),
                 width(), height());
+    }
+
+    /** Same placement as {@link #draw(SpriteBatch, float, float)} but tinted. */
+    public void draw(SpriteBatch batch, float x, float y, Color tint) {
+        batch.setColor(tint);
+        draw(batch, x, y);
+        batch.setColor(Color.WHITE);
+    }
+
+    /**
+     * Draws the costume squashed or stretched around its rotation center.
+     * Used for Ben's walk wobble without touching the original art.
+     */
+    public void drawScaled(SpriteBatch batch, float x, float y, float scaleX, float scaleY) {
+        float width = width() * scaleX;
+        float height = height() * scaleY;
+        batch.draw(texture,
+                x - originX() * scaleX,
+                y - (height() - originY()) * scaleY,
+                width, height);
     }
 }

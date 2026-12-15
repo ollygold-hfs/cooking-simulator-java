@@ -3,9 +3,10 @@ package com.cookingsim;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 /**
- * A kitchen ant with one job: reach an unattended piece of toast before Ben
- * picks it up, then eat it. Ants give up as soon as the toast is carried or
- * delivered, and scurry off the stage.
+ * A kitchen ant with one job: reach unattended food before Ben delivers it.
+ * Ants prefer the nearest breadcrumb decoy if one is on the floor, otherwise
+ * they swarm the freshest toast. They give up as soon as the toast is carried,
+ * burnt or delivered, and scurry off the stage.
  */
 public class Ant {
     private final Toast target;
@@ -45,26 +46,17 @@ public class Ant {
         }
 
         if (!leaving) {
-            if (!target.alive || !target.visible || target.attached) {
-                startLeaving();
-            } else {
-                float dx = target.x - x;
-                float dy = target.y - y;
-                float distance = (float) Math.sqrt(dx * dx + dy * dy);
-
-                if (distance <= 7f) {
-                    world.antsEatToast(target);
-                    pause = 0.7f;
-                    return;
+            Decoy decoy = world.lureFor(x, y);
+            if (decoy != null) {
+                if (moveToward(decoy.x, decoy.y, dt)) {
+                    world.antsEatDecoy(decoy);
+                    pause = 0.6f;
                 }
-
-                heading = (float) Math.atan2(dy, dx);
-                wobbleTime += dt;
-                float wobble = (float) Math.sin(wobbleTime * 8f) * 0.45f;
-                float vx = (float) Math.cos(heading) - (float) Math.sin(heading) * wobble;
-                float vy = (float) Math.sin(heading) + (float) Math.cos(heading) * wobble;
-                x += vx * speed * dt;
-                y += vy * speed * dt;
+            } else if (!target.alive || !target.visible || target.attached || target.burnt) {
+                startLeaving();
+            } else if (moveToward(target.x, target.y, dt)) {
+                world.antsEatToast(target);
+                pause = 0.7f;
             }
         }
 
@@ -78,6 +70,34 @@ public class Ant {
                 alive = false;
             }
         }
+    }
+
+    /** Walks toward a point; returns true when it has arrived. */
+    private boolean moveToward(float targetX, float targetY, float dt) {
+        float dx = targetX - x;
+        float dy = targetY - y;
+        float distance = (float) Math.sqrt(dx * dx + dy * dy);
+        if (distance <= 7f) {
+            return true;
+        }
+
+        heading = (float) Math.atan2(dy, dx);
+        wobbleTime += dt;
+        float wobble = (float) Math.sin(wobbleTime * 8f) * 0.45f;
+        float vx = (float) Math.cos(heading) - (float) Math.sin(heading) * wobble;
+        float vy = (float) Math.sin(heading) + (float) Math.cos(heading) * wobble;
+        x += vx * speed * dt;
+        y += vy * speed * dt;
+        return false;
+    }
+
+    /** Clicked by the player: squash it on the spot. */
+    public void squash(World world) {
+        if (!alive) {
+            return;
+        }
+        alive = false;
+        world.spawnSquash(x, y);
     }
 
     private void startLeaving() {

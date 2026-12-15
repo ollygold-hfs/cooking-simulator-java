@@ -46,7 +46,7 @@ public class DMoney extends Entity {
     }
 
     /** Called when the kitchen backdrop is entered. */
-    public void intro() {
+    public void intro(int order) {
         if (done) {
             return;
         }
@@ -54,7 +54,7 @@ public class DMoney extends Entity {
         costume = assets.dmStance;
         x = 185f;
         y = -95f;
-        bubble.show(this, "I want 5 Toasted Bread", 0f);
+        bubble.show(this, "I want " + order + " Toasted Bread", 0f);
     }
 
     public boolean isCelebrating() {
@@ -65,6 +65,25 @@ public class DMoney extends Entity {
         return done;
     }
 
+    /**
+     * Ends the speech immediately when the stage leaves the kitchen (for
+     * example on the Boardwalk transition).
+     */
+    public void leaveStage() {
+        visible = false;
+        bubble.clear();
+        celebrateStop();
+        done = true;
+    }
+
+    private void celebrateStop() {
+        celebrating = false;
+        steps.clear();
+        stepIndex = 0;
+        current = null;
+        elapsed = 0f;
+    }
+
     @Override
     public void update(World world, float dt) {
         bubble.update(dt);
@@ -73,7 +92,7 @@ public class DMoney extends Entity {
             return;
         }
 
-        if (!celebrating && !done && world.breadCount >= 5) {
+        if (!celebrating && !done && !world.endless && world.storyComplete()) {
             startCelebration();
         }
 

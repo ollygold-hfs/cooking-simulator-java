@@ -33,6 +33,8 @@ public class GameScreen extends ScreenAdapter {
 
     private final Vector3 pointer = new Vector3();
     private float accumulator;
+    private float shakeClock;
+    private boolean paused;
 
     private final long startedAt = System.currentTimeMillis();
     private final String shotsDir = System.getProperty("cookingsim.shots");
@@ -78,32 +80,42 @@ public class GameScreen extends ScreenAdapter {
     public void render(float delta) {
         ScreenUtils.clear(0f, 0f, 0f, 1f);
 
-        if (!world.autoplay) {
+        handleKeys();
+
+        if (!world.autoplay && !paused) {
             world.inputLeft = Gdx.input.isKeyPressed(Keys.A) || Gdx.input.isKeyPressed(Keys.LEFT);
             world.inputRight = Gdx.input.isKeyPressed(Keys.D) || Gdx.input.isKeyPressed(Keys.RIGHT);
             world.inputUp = Gdx.input.isKeyPressed(Keys.W) || Gdx.input.isKeyPressed(Keys.UP);
             world.inputDown = Gdx.input.isKeyPressed(Keys.S) || Gdx.input.isKeyPressed(Keys.DOWN);
         }
 
-        if (Gdx.input.justTouched()) {
+        if (Gdx.input.justTouched() && !paused) {
             pointer.set(Gdx.input.getX(), Gdx.input.getY(), 0f);
             viewport.unproject(pointer);
             world.click(pointer.x, pointer.y);
         }
-        if (Gdx.input.isKeyJustPressed(Keys.R)) {
-            world.reset();
-        }
-        if (Gdx.input.isKeyJustPressed(Keys.ESCAPE)) {
-            Gdx.app.exit();
-        }
 
         float frameDelta = Math.min(delta, 0.2f);
-        accumulator += frameDelta;
-        while (accumulator >= TICK) {
-            world.update(TICK);
-            accumulator -= TICK;
+        if (!paused) {
+            accumulator += frameDelta;
+            while (accumulator >= TICK) {
+                world.update(TICK);
+                accumulator -= TICK;
+            }
         }
 
+        // Screen shake is applied to the camera every frame, so it can never
+        // drift: the base position is always re-derived from the timer.
+        shakeClock += frameDelta;
+        float shakeX = 0f;
+        float shakeY = 0f;
+        if (world.shakeTime > 0f) {
+            float fade = Math.min(1f, world.shakeTime / 0.3f);
+            float amount = world.shakeStrength * fade * 0.45f;
+            shakeX = (float) Math.sin(shakeClock * 93f) * amount;
+            shakeY = (float) Math.cos(shakeClock * 71f) * amount;
+        }
+        camera.position.set(shakeX, shakeY, 0f);
         camera.update();
         viewport.apply();
 
@@ -114,8 +126,13 @@ public class GameScreen extends ScreenAdapter {
         world.renderBackdrop(batch);
         batch.end();
 
+        // Floor layer: oven glow, ants, crumbs and heat shimmer all sit
+        // underneath the sprites so the diorama keeps its depth.
         shapes.begin(ShapeRenderer.ShapeType.Filled);
+        world.drawOvenGlow(shapes);
         world.drawAnts(shapes);
+        world.drawParticles(shapes);
+        world.drawOvenHeat(shapes);
         shapes.end();
 
         batch.begin();
@@ -131,7 +148,50 @@ public class GameScreen extends ScreenAdapter {
         bubbleRenderer.drawText(batch, world.dmoney.bubble);
         batch.end();
 
+        if (paused) {
+            shapes.begin(ShapeRenderer.ShapeType.Filled);
+            shapes.setColor(0f, 0f, 0f, 0.35f);
+            shapes.rect(-240f, -180f, 480f, 360f);
+            shapes.end();
+        }
+
         handleScreenshots(frameDelta);
+    }
+
+    private void handleKeys() {
+        if (Gdx.input.isKeyJustPressed(Keys.R)) {
+            world.reset();
+            paused = false;
+        }
+        if (Gdx.input.isKeyJustPressed(Keys.ESCAPE)) {
+            Gdx.app.exit();
+        }
+        if (Gdx.input.isKeyJustPressed(Keys.M)) {
+            assets.toggleMute();
+            world.applyMusicVolume();
+        }
+        if (Gdx.input.isKeyJustPressed(Keys.P)) {
+            paused = !paused;
+        }
+        if (Gdx.input.isKeyJustPressed(Keys.F11)) {
+            toggleFullscreen();
+        }
+        if (Gdx.input.isKeyJustPressed(Keys.E)) {
+            world.dropDecoy();
+        }
+        if (world.scene == World.Scene.BOARDWALK
+                && (Gdx.input.isKeyJustPressed(Keys.ENTER)
+                    || Gdx.input.isKeyJustPressed(Keys.SPACE))) {
+            world.startEndless();
+        }
+    }
+
+    private void toggleFullscreen() {
+        if (Gdx.graphics.isFullscreen()) {
+            Gdx.graphics.setWindowedMode(960, 720);
+        } else {
+            Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
+        }
     }
 
     private void handleScreenshots(float delta) {

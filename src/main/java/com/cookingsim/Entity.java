@@ -1,5 +1,6 @@
 package com.cookingsim;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.cookingsim.gfx.Costume;
 
@@ -12,6 +13,8 @@ public abstract class Entity {
     public float y;
     public boolean visible = true;
     protected Costume costume;
+    /** Multiplied with the costume when drawing; white keeps the original colours. */
+    public final Color tint = new Color(Color.WHITE);
 
     public Costume costume() {
         return costume;
@@ -61,7 +64,7 @@ public abstract class Entity {
 
     public void draw(SpriteBatch batch) {
         if (visible && costume != null) {
-            costume.draw(batch, x, y);
+            costume.draw(batch, x, y, tint);
         }
     }
 }
